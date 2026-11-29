@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FarmGo — Farm to vendor. Direct.</title>
+  <!-- Google Font Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            farmBg: '#F8FAF5',
+            farmCard: '#FFFFFF',
+            farmBorder: '#E2E8DE',
+            farmTint: '#EAF4ED',
+            farmGreen: '#237A3B',
+            farmGreenHover: '#1B5E2E',
+            farmAmber: '#F5A623',
+            farmAmberHover: '#DE9015',
+            farmOrange: '#F5A623',
+            farmOrangeHover: '#DE9015',
+            farmTeal: '#087F75',
+            farmText: '#202820',
+            farmMuted: '#687768',
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(27, 42, 31, 0.05), 0 6px 16px rgba(27, 42, 31, 0.02)',
+            float: '0 8px 24px -4px rgba(27, 42, 31, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #ECEEE9;
+      color: #1B2A1F;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    button:active { transform: scale(0.985); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4">
+
+  <!-- Mobile Shell (max-w 480px) -->
+  <div class="w-full max-w-[480px] min-h-screen sm:min-h-[844px] bg-[#F7F9F4] flex flex-col relative sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-[#E3EADF] overflow-hidden">
+    
+    <!-- Top Interactive Control Bar -->
+    <div class="bg-[#1B2A1F] text-white px-3.5 py-1.5 flex items-center justify-between text-[11px] font-medium z-30">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#66A86B] animate-pulse"></span>
+        <span class="text-white/90">FarmGo Direct Trading</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleRole()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-white flex items-center gap-1">
+          <span>Role:</span> <b id="role-pill" class="text-[#66A86B]">Farmer</b>
+        </button>
+        <button onclick="toggleAuth()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-white">
+          <span id="auth-pill">Logout</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-[#F7F9F4]/90 border-b border-[#E3EADF] px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 select-none">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
+          <rect width="32" height="32" rx="10" fill="#E8F5E9" />
+          <path d="M9 23C9 23 9.5 16 15 10.5C20.5 5 25 6 25 6C25 6 26 10.5 20.5 16C15 21.5 9 23 9 23Z" fill="#66A86B" />
+          <path d="M13 19L19 13M19 13H15M19 13V17" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="font-bold text-lg tracking-tight text-[#1B2A1F]">
+          Farm<span class="text-[#66A86B]">Go</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="village-badge" class="flex items-center gap-1 text-[11px] text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-1 rounded-full font-medium border border-[#C8E6C9]">
+          <i data-lucide="map-pin" class="w-3 h-3 text-[#66A86B]"></i>
+          <span id="header-village">Nashik</span>
+        </div>
+
+        <button onclick="toggleLang()" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-[#E3EADF] bg-white text-[#1B2A1F] hover:bg-[#E8F5E9] transition-all shadow-xs">
+          <i data-lucide="globe" class="w-3 h-3 text-[#66A86B]"></i>
+          <span id="lang-btn-text">हिन्दी</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 py-3 overflow-y-auto pb-24">
+
+      <!-- ================= AUTH VIEW ================= -->
+      <div id="view-auth" class="hidden flex-col justify-center py-6">
+        <div class="text-center mb-5">
+          <p class="text-xs font-medium text-[#6B7A6F]" id="auth-tagline">Direct farm produce trading with shared transport</p>
+        </div>
+
+        <div class="bg-white border border-[#E3EADF] rounded-2xl p-4 shadow-card space-y-3.5">
+          <div class="text-center">
+            <h2 class="text-sm font-bold text-[#1B2A1F]">Single-Click Instant Entrance</h2>
+            <p class="text-[11px] text-[#6B7A6F] mt-0.5">Select your role to start testing immediately:</p>
+          </div>
+
+          <button type="button" onclick="quickDemoLogin('farmer')" class="w-full p-3.5 rounded-xl border-2 border-[#66A86B] bg-[#E8F5E9]/60 hover:bg-[#E8F5E9] text-left transition-all active:scale-[0.99] flex items-center justify-between group shadow-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#66A86B] text-white flex items-center justify-center flex-shrink-0">
+                <i data-lucide="sprout" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-[#1B2A1F]">Open as Farmer</span>
+                  <span class="text-[9px] bg-[#66A86B] text-white px-1.5 py-0.2 rounded font-semibold">किसान</span>
+                </div>
+                <p class="text-[10px] text-[#6B7A6F] mt-0.5">Post crops with images, quality tiers, manage stock & answer bargains</p>
+              </div>
+            </div>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#2E7D32]"></i>
+          </button>
+
+          <button type="button" onclick="quickDemoLogin('vendor')" class="w-full p-3.5 rounded-xl border-2 border-[#E3EADF] hover:border-[#66A86B] bg-white hover:bg-[#F7F9F4] text-left transition-all active:scale-[0.99] flex items-center justify-between group shadow-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#1B2A1F] text-white flex items-center justify-center flex-shrink-0">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-[#1B2A1F]">Open as Vendor</span>
+                  <span class="text-[9px] bg-[#1B2A1F] text-white px-1.5 py-0.2 rounded font-semibold">व्यापारी</span>
+                </div>
+                <p class="text-[10px] text-[#6B7A6F] mt-0.5">Choose needed quantity, contact farmer & bargain directly</p>
+              </div>
+            </div>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#1B2A1F]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= FARMER SELL VIEW ================= -->
+      <div id="view-sell" class="space-y-5">
+        
+        <!-- Farmer Bargain Notifications Banner -->
+        <div id="farmer-bargain-alerts" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 shadow-sm space-y-2">
+          <!-- Populated if pending bargains exist -->
+        </div>
+
+        <!-- Post Produce Form Card -->
+        <div class="bg-white border border-[#E3EADF] rounded-2xl p-4 shadow-card overflow-hidden">
+          
+          <!-- Crop Live Image Preview Banner -->
+          <div class="relative -mx-4 -mt-4 mb-4 h-36 bg-stone-900 overflow-hidden">
+            <img id="sell-preview-img" src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=600&auto=format&fit=crop&q=80" alt="Crop preview" class="w-full h-full object-cover opacity-90 transition-all" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+              <span id="sell-preview-quality-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-emerald-800 shadow-sm flex items-center gap-1 backdrop-blur-xs">
+                ⭐ Grade A (Premium)
+              </span>
+              <span id="sell-preview-organic-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-sm">
+                🌱 100% Organic
+              </span>
+            </div>
+
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+              <div>
+                <p class="text-[10px] uppercase font-bold tracking-wider text-emerald-300">Live Preview</p>
+                <h3 id="sell-preview-name" class="text-xl font-bold tracking-tight">Tomato</h3>
+              </div>
+              <div class="text-right">
+                <span id="sell-preview-price" class="text-xl font-bold text-amber-300">₹24</span>
+                <span class="text-xs text-stone-200"> / kg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <div class="p-2 bg-[#E8F5E9] rounded-xl text-[#2E7D32]">
+                <i data-lucide="sprout" class="w-5 h-5 text-[#66A86B]"></i>
+              </div>
+              <h2 class="text-sm font-bold text-[#1B2A1F]" id="sell-title">
+                Post Produce for Sale / बिक्री के लिए जोड़ें
+              </h2>
+            </div>
+
+            <button id="mic-btn" onclick="simulateVoiceInput()" class="p-2.5 rounded-full border border-[#E3EADF] bg-[#F7F9F4] text-[#66A86B] hover:bg-[#E8F5E9] transition-all" title="Voice fill">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="voice-banner" class="hidden mb-3 py-2 px-3 bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] text-xs rounded-xl flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F9A825] animate-ping"></span>
+            <span class="font-medium" id="voice-text">Heard: "500 kg Grade A Tomato at ₹24"</span>
+          </div>
+
+          <form onsubmit="handlePostProduce(event)" class="space-y-3.5">
+            
+            {/* Crop Selector */}
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1 uppercase tracking-wider" id="label-crop">Crop / फसल</label>
+              <select id="sell-crop" onchange="onCropChange()" class="w-full h-11 px-3 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] text-xs font-semibold focus:outline-none focus:border-[#66A86B]">
+                <option value="Tomato">Tomato / टमाटर</option>
+                <option value="Onion">Onion / प्याज</option>
+                <option value="Potato">Potato / आलू</option>
+                <option value="Wheat">Wheat / गेहूं</option>
+                <option value="Rice">Rice / चावल</option>
+                <option value="Banana">Banana / केला</option>
+                <option value="Garlic">Garlic / लहसुन</option>
+                <option value="Chilli">Chilli / हरी मिर्च</option>
+                <option value="Carrot">Carrot / गाजर</option>
+                <option value="Other">Other Produce / अन्य</option>
+              </select>
+            </div>
+
+            {/* CROP QUALITY ADDING FEATURE */}
+            <div class="bg-[#F7F9F4] border border-[#E3EADF] rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-[#1B2A1F] flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-[#66A86B]"></i>
+                  <span>Crop Quality / फसल की गुणवत्ता</span>
+                </label>
+                <span class="text-[10px] text-[#6B7A6F]">Select Quality Grade</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectQuality('Grade A')" id="btn-grade-a" class="p-2.5 rounded-xl border text-left border-[#2E7D32] bg-[#E8F5E9] shadow-xs">
+                  <span class="text-xs font-bold text-[#1B2A1F] block">Grade A</span>
+                  <span class="text-[10px] text-[#6B7A6F] block mt-0.5">Premium / उत्तम</span>
+                </button>
+                <button type="button" onclick="selectQuality('Grade B')" id="btn-grade-b" class="p-2.5 rounded-xl border text-left border-[#E3EADF] bg-white hover:bg-stone-50">
+                  <span class="text-xs font-bold text-[#1B2A1F] block">Grade B</span>
+                  <span class="text-[10px] text-[#6B7A6F] block mt-0.5">Standard / सामान्य</span>
+                </button>
+                <button type="button" onclick="selectQuality('Grade C')" id="btn-grade-c" class="p-2.5 rounded-xl border text-left border-[#E3EADF] bg-white hover:bg-stone-50">
+                  <span class="text-xs font-bold text-[#1B2A1F] block">Grade C</span>
+                  <span class="text-[10px] text-[#6B7A6F] block mt-0.5">Processing / औसत</span>
+                </button>
+              </div>
+
+              <div class="pt-2 border-t border-[#E3EADF] flex items-center justify-between gap-3">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="sell-organic" onchange="toggleOrganic()" class="w-4 h-4 rounded text-[#2E7D32] accent-[#2E7D32]" />
+                  <span class="text-xs font-semibold text-[#1B2A1F]">🌱 100% Organic</span>
+                </label>
+                <input type="text" id="sell-quality-notes" placeholder="Quality notes (e.g. 50mm, fresh harvest)" class="flex-1 h-8 px-2.5 rounded-lg border border-[#E3EADF] bg-white text-[11px] focus:outline-none focus:border-[#66A86B]" />
+              </div>
+            </div>
+
+            <!-- Fair Mandi Price Card -->
+            <div class="bg-[#E8F5E9] border border-[#C8E6C9] rounded-xl p-3.5">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#2E7D32]">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                  <span id="label-fair-price">Fair Mandi Price / मंडी भाव</span>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#F9A825] border border-[#E3EADF]">
+                  Benchmark
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <div>
+                  <span class="text-xl font-bold text-[#1B2A1F]" id="mandi-price-display">₹22</span>
+                  <span class="text-xs text-[#6B7A6F] ml-1">/ kg</span>
+                </div>
+                <div class="text-[11px] text-[#6B7A6F] text-right">
+                  <span>Agmarknet (Govt. of India)</span>
+                  <span class="ml-1">• Today</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ADD STOCK AMOUNT & Ask Price -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1" id="label-qty">Available Stock (kg) / कुल स्टॉक</label>
+                <input type="number" id="sell-qty" required value="500" placeholder="500" class="w-full h-11 px-3 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] text-xs font-bold focus:outline-none focus:border-[#66A86B]" />
+                <div class="flex gap-1 mt-1">
+                  <button type="button" onclick="document.getElementById('sell-qty').value=100" class="px-1.5 py-0.5 text-[9px] bg-stone-100 rounded border border-stone-200">100kg</button>
+                  <button type="button" onclick="document.getElementById('sell-qty').value=250" class="px-1.5 py-0.5 text-[9px] bg-stone-100 rounded border border-stone-200">250kg</button>
+                  <button type="button" onclick="document.getElementById('sell-qty').value=500" class="px-1.5 py-0.5 text-[9px] bg-stone-100 rounded border border-stone-200">500kg</button>
+                  <button type="button" onclick="document.getElementById('sell-qty').value=1000" class="px-1.5 py-0.5 text-[9px] bg-stone-100 rounded border border-stone-200">1000kg</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1" id="label-price">Your Price (₹/kg) / आपका भाव</label>
+                <input type="number" id="sell-price" required value="24" oninput="document.getElementById('sell-preview-price').innerText='₹'+this.value" placeholder="24" class="w-full h-11 px-3 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] text-xs font-bold focus:outline-none focus:border-[#66A86B]" />
+              </div>
+            </div>
+
+            <!-- FARMER CONTACT INFO -->
+            <div class="bg-[#F7F9F4] border border-[#E3EADF] rounded-xl p-3 space-y-1">
+              <label class="block text-[11px] font-bold text-[#1B2A1F] flex items-center gap-1.5">
+                <i data-lucide="phone" class="w-3.5 h-3.5 text-[#66A86B]"></i>
+                <span>Farmer Contact Info (Phone / WhatsApp)</span>
+              </label>
+              <input type="tel" id="sell-phone" value="+91 98231 45678" class="w-full h-10 px-3 rounded-lg border border-[#E3EADF] bg-white text-xs font-semibold focus:outline-none focus:border-[#66A86B]" />
+            </div>
+
+            <!-- Pickup Date & Village -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1" id="label-date">Pickup Date / तारीख</label>
+                <input type="date" id="sell-date" required class="w-full h-11 px-3 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] text-xs focus:outline-none focus:border-[#66A86B]" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1" id="label-village">Village / गाँव</label>
+                <input type="text" id="sell-village" value="Dindori, Nashik" class="w-full h-11 px-3 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] text-xs focus:outline-none focus:border-[#66A86B]" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full h-14 bg-[#66A86B] hover:bg-[#2E7D32] text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all text-sm mt-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span id="btn-post-produce">Post Produce for Sale / बिक्री के लिए जोड़ें</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Farmer Listings -->
+        <div>
+          <h3 class="text-xs font-bold text-[#1B2A1F] mb-2.5 px-1 uppercase tracking-wider" id="title-my-listings">
+            My Listings / मेरी फसल सूची
+          </h3>
+          <div id="farmer-listings-container" class="space-y-3">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VENDOR BUY VIEW ================= -->
+      <div id="view-buy" class="hidden space-y-4">
+        
+        <!-- Filter pills: Crops & Quality -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar pt-1" id="buy-filter-pills">
+            <button onclick="filterCrop('All')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1B2A1F] text-white shadow-xs filter-pill">All Crops</button>
+            <button onclick="filterCrop('Tomato')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#E3EADF] text-[#6B7A6F] hover:bg-[#F7F9F4] filter-pill">Tomato</button>
+            <button onclick="filterCrop('Onion')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#E3EADF] text-[#6B7A6F] hover:bg-[#F7F9F4] filter-pill">Onion</button>
+            <button onclick="filterCrop('Potato')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#E3EADF] text-[#6B7A6F] hover:bg-[#F7F9F4] filter-pill">Potato</button>
+            <button onclick="filterCrop('Banana')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#E3EADF] text-[#6B7A6F] hover:bg-[#F7F9F4] filter-pill">Banana</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <span class="text-[10px] font-bold text-[#6B7A6F] uppercase pl-1">Quality:</span>
+            <button onclick="filterQuality('All')" id="qfilter-all" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2E7D32] text-white">All</button>
+            <button onclick="filterQuality('Grade A')" id="qfilter-a" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-[#E3EADF] text-[#6B7A6F]">Grade A (Premium)</button>
+            <button onclick="filterQuality('Grade B')" id="qfilter-b" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-[#E3EADF] text-[#6B7A6F]">Grade B</button>
+            <button onclick="filterQuality('Organic')" id="qfilter-org" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-[#E3EADF] text-[#6B7A6F]">🌱 Organic</button>
+          </div>
+        </div>
+
+        <!-- Vendor Listings Container -->
+        <div id="vendor-listings-container" class="space-y-4">
+          <!-- Dynamically populated cards with crop image, quality badge, contact info, how much vendor needs, and bargain button -->
+        </div>
+      </div>
+
+      <!-- ================= ORDERS & BARGAINS VIEW ================= -->
+      <div id="view-orders" class="hidden space-y-4">
+        
+        <!-- Toggle Orders vs Bargains -->
+        <div class="flex bg-[#E8F5E9] p-1 rounded-2xl border border-[#C8E6C9]">
+          <button onclick="switchOrderSubTab('orders')" id="subtab-orders" class="flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#2E7D32] shadow-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            <span id="tab-orders-label">Orders (1)</span>
+          </button>
+          <button onclick="switchOrderSubTab('bargains')" id="subtab-bargains" class="flex-1 py-2 text-xs font-bold rounded-xl text-[#6B7A6F] flex items-center justify-center gap-1.5">
+            <i data-lucide="percent" class="w-3.5 h-3.5"></i>
+            <span id="tab-bargains-label">Bargain Offers (1)</span>
+          </button>
+        </div>
+
+        <div id="orders-container" class="space-y-3.5">
+          <!-- Dynamically populated orders -->
+        </div>
+
+        <div id="bargains-container" class="hidden space-y-3.5">
+          <!-- Dynamically populated bargains -->
+        </div>
+      </div>
+
+      <!-- ================= PROFILE VIEW ================= -->
+      <div id="view-profile" class="hidden space-y-4">
+        <div class="bg-white border border-[#E3EADF] rounded-2xl p-6 text-center shadow-card">
+          <div class="w-16 h-16 rounded-full bg-[#E8F5E9] text-[#2E7D32] flex items-center justify-center mx-auto mb-2.5 border border-[#C8E6C9]">
+            <i data-lucide="user" class="w-7 h-7 text-[#66A86B]"></i>
+          </div>
+
+          <h2 class="text-base font-bold text-[#1B2A1F]" id="profile-name">Ramesh Patil</h2>
+          <div class="flex items-center justify-center gap-1.5 mt-1">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]" id="profile-role-badge">
+              Farmer / किसान
+            </span>
+            <span class="text-[11px] text-[#6B7A6F] flex items-center gap-0.5">
+              <i data-lucide="map-pin" class="w-3 h-3 text-[#66A86B]"></i>
+              <span id="profile-village">Nashik, Maharashtra</span>
+            </span>
+          </div>
+
+          <!-- Average Rating -->
+          <div class="mt-3 pt-3 border-t border-[#E3EADF] inline-flex flex-col items-center">
+            <span class="text-[11px] text-[#6B7A6F] mb-0.5 font-medium" id="label-rating">Average Rating / रेटिंग</span>
+            <div class="flex items-center gap-1 text-xs font-semibold text-[#1B2A1F]">
+              <i data-lucide="star" class="w-4 h-4 fill-[#F9A825] text-[#F9A825]"></i>
+              <span id="profile-rating-num">4.8</span>
+              <span class="text-[#6B7A6F] font-normal text-[11px]">(14 reviews)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Info Management Card -->
+        <div class="bg-white border border-[#E3EADF] rounded-2xl p-4 shadow-card space-y-3">
+          <div class="flex items-center gap-2 pb-2 border-b border-[#E3EADF]">
+            <div class="p-1.5 bg-[#E8F5E9] rounded-lg text-[#2E7D32]">
+              <i data-lucide="phone" class="w-4 h-4 text-[#66A86B]"></i>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold text-[#1B2A1F]">Farmer Contact Info / संपर्क जानकारी</h3>
+              <p class="text-[10px] text-[#6B7A6F]">Direct voice call & WhatsApp for traders</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">Phone Number (कॉल के लिए)</label>
+              <input type="tel" id="profile-phone" value="+91 98231 45678" class="w-full h-10 px-3 rounded-xl border border-[#E3EADF] text-xs font-semibold focus:outline-none focus:border-[#66A86B]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">WhatsApp Number (व्हाट्सएप)</label>
+              <input type="tel" id="profile-whatsapp" value="+91 98231 45678" class="w-full h-10 px-3 rounded-xl border border-[#E3EADF] text-xs font-semibold focus:outline-none focus:border-[#66A86B]" />
+            </div>
+            <button type="button" onclick="saveProfileContact()" class="w-full h-10 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save Contact Details / सुरक्षित करें</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="bg-white border border-[#E3EADF] rounded-2xl divide-y divide-[#E3EADF] p-0 shadow-card">
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="p-1.5 bg-[#F7F9F4] rounded-lg text-[#66A86B] border border-[#E3EADF]">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-[#1B2A1F]">Language / भाषा</p>
+                <p class="text-[10px] text-[#6B7A6F]" id="profile-lang-text">Current: English</p>
+              </div>
+            </div>
+            <button onclick="toggleLang()" class="px-3 py-1 rounded-lg border border-[#66A86B] bg-[#E8F5E9] text-[#2E7D32] text-xs font-bold hover:bg-[#66A86B] hover:text-white transition-colors">
+              <span id="profile-lang-toggle-btn">हिन्दी</span>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="toggleAuth()" class="w-full h-11 rounded-xl border border-[#E3EADF] bg-white text-[#1B2A1F] hover:bg-[#F7F9F4] font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="log-out" class="w-4 h-4 text-[#6B7A6F]"></i>
+          <span>Log out / बाहर निकलें</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed sm:absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E3EADF] px-4 py-2 flex justify-around items-center shadow-float">
+      <button onclick="switchTab('market')" id="nav-market" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#2E7D32] font-semibold bg-[#E8F5E9]">
+        <i id="nav-icon-market" data-lucide="sprout" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] tracking-tight" id="nav-label-market">Sell / बेचें</span>
+      </button>
+
+      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#6B7A6F] hover:text-[#1B2A1F]">
+        <i data-lucide="clipboard-list" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] tracking-tight" id="nav-label-orders">Orders / ऑर्डर</span>
+      </button>
+
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#6B7A6F] hover:text-[#1B2A1F]">
+        <i data-lucide="user" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] tracking-tight" id="nav-label-profile">Profile / प्रोफ़ाइल</span>
+      </button>
+    </nav>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-el" class="hidden fixed top-12 left-1/2 -translate-x-1/2 z-50 w-full max-w-[420px] px-4 pointer-events-none transition-all duration-200">
+      <div id="toast-box" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-float border pointer-events-auto bg-[#E8F5E9] border-[#C8E6C9] text-[#1B5E20]">
+        <div class="flex items-center gap-2 text-xs font-medium">
+          <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0 text-[#2E7D32]"></i>
+          <span id="toast-msg">Success</span>
+        </div>
+        <button onclick="hideToast()" class="p-1 hover:opacity-75"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+
+    <!-- VENDOR BARGAIN MODAL -->
+    <div id="bargain-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-[#E3EADF] space-y-3.5">
+        <div class="flex items-center justify-between pb-2 border-b border-[#E3EADF]">
+          <div class="flex items-center gap-2">
+            <div class="p-2 bg-amber-100 rounded-xl text-amber-800">
+              <i data-lucide="percent" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[#1B2A1F]">Bargain / मोलभाव करें</h3>
+              <p class="text-[10px] text-[#6B7A6F]">Propose your rate to the farmer</p>
+            </div>
+          </div>
+          <button onclick="closeBargainModal()" class="p-1 text-stone-400 hover:text-stone-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="bargain-item-summary" class="bg-[#F7F9F4] p-3 rounded-xl border border-[#E3EADF] text-xs">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">Quantity Needed (kg) / आवश्यक मात्रा</label>
+            <input type="number" id="bargain-input-qty" class="w-full h-10 px-3 rounded-xl border border-[#E3EADF] text-xs font-bold" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">Your Proposed Offer Price (₹/kg) / आपका भाव</label>
+            <input type="number" id="bargain-input-price" oninput="updateBargainDiff()" class="w-full h-10 px-3 rounded-xl border border-[#E3EADF] text-sm font-bold text-emerald-700" />
+            <div id="bargain-diff-text" class="text-[11px] font-semibold text-emerald-700 mt-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">Note to Farmer (Optional)</label>
+            <input type="text" id="bargain-input-note" placeholder="e.g. Bulk purchase, instant pickup tomorrow" class="w-full h-9 px-3 rounded-lg border border-[#E3EADF] text-xs" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B7A6F] mb-1">Your Phone Number</label>
+            <input type="tel" id="bargain-input-phone" value="+91 98500 99887" class="w-full h-9 px-3 rounded-lg border border-[#E3EADF] text-xs font-semibold" />
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeBargainModal()" class="flex-1 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancel</button>
+            <button type="button" onclick="submitBargainOffer()" class="flex-1 py-2.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold rounded-xl shadow-xs">Send Offer / भेजें</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Client-side Interactive Prototype Script -->
+  <script>
+    // App State
+    let currentRole = 'farmer'; // 'farmer' | 'vendor'
+    let currentTab = 'market';  // 'market' | 'orders' | 'profile'
+    let currentOrderSubTab = 'orders'; // 'orders' | 'bargains'
+    let currentLang = 'en';     // 'en' | 'hi'
+    let isAuthenticated = true;
+    let selectedCropFilter = 'All';
+    let selectedQualityFilter = 'All';
+
+    // Crop Image Library
+    const CROP_IMAGES = {
+      Tomato: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=600&auto=format&fit=crop&q=80',
+      Onion: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=600&auto=format&fit=crop&q=80',
+      Potato: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&auto=format&fit=crop&q=80',
+      Wheat: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600&auto=format&fit=crop&q=80',
+      Rice: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80',
+      Banana: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&auto=format&fit=crop&q=80',
+      Garlic: 'https://images.unsplash.com/photo-1615477032132-0545a1912440?w=600&auto=format&fit=crop&q=80',
+      Chilli: 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=600&auto=format&fit=crop&q=80',
+      Carrot: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=600&auto=format&fit=crop&q=80',
+      Other: 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=600&auto=format&fit=crop&q=80',
+    };
+
+    let selectedQuality = 'Grade A';
+    let isOrganic = false;
+
+    // Mock Database State with Crop Images, Quality Tiers, Stock & Contact
+    let listings = [
+      {
+        id: 'l1',
+        crop: 'Tomato',
+        qty_kg: 500,
+        stock_kg: 500,
+        ask_price: 24,
+        quality: 'Grade A',
+        quality_notes: 'Ripe red, uniform 55mm+ size, pesticide-free',
+        is_organic: true,
+        image_url: CROP_IMAGES.Tomato,
+        village: 'Dindori, Nashik',
+        farmer_name: 'Suresh Patil',
+        farmer_phone: '+91 98231 45678',
+        farmer_rating: 4.8,
+        pickup_date: '2026-11-30',
+        mandi_price: 22,
+        status: 'open',
+        lat: 20.1,
+        lng: 73.8
+      },
+      {
+        id: 'l2',
+        crop: 'Onion',
+        qty_kg: 800,
+        stock_kg: 800,
+        ask_price: 28,
+        quality: 'Grade A',
+        quality_notes: 'Cured red onions, dry outer skin, export quality',
+        is_organic: false,
+        image_url: CROP_IMAGES.Onion,
+        village: 'Lasalgaon, Nashik',
+        farmer_name: 'Ganesh More',
+        farmer_phone: '+91 94222 78901',
+        farmer_rating: 4.9,
+        pickup_date: '2026-11-30',
+        mandi_price: 27,
+        status: 'open',
+        lat: 20.15,
+        lng: 74.2
+      },
+      {
+        id: 'l3',
+        crop: 'Potato',
+        qty_kg: 600,
+        stock_kg: 450,
+        ask_price: 20,
+        quality: 'Grade B',
+        quality_notes: 'Good mandi quality, ideal for chips & cooking',
+        is_organic: false,
+        image_url: CROP_IMAGES.Potato,
+        village: 'Niphad, Nashik',
+        farmer_name: 'Pravin Pawar',
+        farmer_phone: '+91 98900 11223',
+        farmer_rating: 4.7,
+        pickup_date: '2026-12-01',
+        mandi_price: 19,
+        status: 'open',
+        lat: 20.08,
+        lng: 74.1
+      },
+      {
+        id: 'l4',
+        crop: 'Banana',
+        qty_kg: 350,
+        stock_kg: 350,
+        ask_price: 32,
+        quality: 'Grade A',
+        quality_notes: 'Grand Naine robusta, premium farm fresh',
+        is_organic: true,
+        image_url: CROP_IMAGES.Banana,
+        village: 'Jalgaon',
+        farmer_name: 'Suresh Patil',
+        farmer_phone: '+91 98231 45678',
+        farmer_rating: 4.8,
+        pickup_date: '2026-11-30',
+        mandi_price: 30,
+        status: 'open',
+        lat: 21.0,
+        lng: 75.56
+      }
+    ];
+
+    let bargains = [
+      {
+        id: 'b1',
+        listing_id: 'l1',
+        crop: 'Tomato',
+        quality: 'Grade A',
+        requested_qty_kg: 200,
+        ask_price: 24,
+        offer_price: 21,
+        counter_price: null,
+        total_offer: 4200,
+        note: 'Bulk purchase for 3 branches. Immediate morning pickup.',
+        vendor_name: 'Metro Veg Mart (Vendor)',
+        vendor_phone: '+91 98500 99887',
+        status: 'pending', // 'pending' | 'countered' | 'accepted' | 'declined'
+        created_at: '2026-11-29'
+      }
+    ];
+
+    let orders = [
+      {
+        id: 'ord-101',
+        crop: 'Tomato',
+        quality: 'Grade A',
+        crop_image: CROP_IMAGES.Tomato,
+        qty_kg: 200,
+        offer_price: 24,
+        transport_est: 420,
+        transport_share: 210,
+        status: 'delivered',
+        farmer_name: 'Suresh Patil',
+        farmer_phone: '+91 98231 45678',
+        vendor_name: 'Metro Veg Mart (Vendor)',
+        farmer_rated: false,
+        vendor_rated: false,
+        pickup_date: '2026-11-30'
+      }
+    ];
+
+    let neededQtyMap = {
+      l1: 150,
+      l2: 200,
+      l3: 100,
+      l4: 100
+    };
+
+    const mandiPrices = {
+      Tomato: 22,
+      Onion: 27,
+      Potato: 19,
+      Wheat: 26,
+      Rice: 36,
+      Banana: 30,
+      Garlic: 110,
+      Chilli: 45,
+      Carrot: 28,
+      Other: 25
+    };
+
+    // Initialize pickup date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('sell-date').value = tomorrow.toISOString().split('T')[0];
+
+    // Crop selection change in form
+    function onCropChange() {
+      const selected = document.getElementById('sell-crop').value;
+      const imgUrl = CROP_IMAGES[selected] || CROP_IMAGES.Other;
+      document.getElementById('sell-preview-img').src = imgUrl;
+      document.getElementById('sell-preview-name').innerText = selected;
+      const benchmark = mandiPrices[selected] || 25;
+      document.getElementById('mandi-price-display').innerText = `₹${benchmark}`;
+    }
+
+    // Quality selection in form
+    function selectQuality(grade) {
+      selectedQuality = grade;
+      ['a', 'b', 'c'].forEach(g => {
+        const btn = document.getElementById(`btn-grade-${g}`);
+        const gradeText = g === 'a' ? 'Grade A' : g === 'b' ? 'Grade B' : 'Grade C';
+        if (gradeText === grade) {
+          btn.className = 'p-2.5 rounded-xl border text-left border-[#2E7D32] bg-[#E8F5E9] shadow-xs';
+        } else {
+          btn.className = 'p-2.5 rounded-xl border text-left border-[#E3EADF] bg-white hover:bg-stone-50';
+        }
+      });
+      document.getElementById('sell-preview-quality-badge').innerText = `⭐ ${grade}`;
+    }
+
+    function toggleOrganic() {
+      isOrganic = document.getElementById('sell-organic').checked;
+      document.getElementById('sell-preview-organic-badge').classList.toggle('hidden', !isOrganic);
+    }
+
+    // Toggle Role
+    function toggleRole() {
+      currentRole = currentRole === 'farmer' ? 'vendor' : 'farmer';
+      document.getElementById('role-pill').innerText = currentRole === 'farmer' ? 'Farmer' : 'Vendor';
+      document.getElementById('profile-name').innerText = currentRole === 'farmer' ? 'Suresh Patil' : 'Metro Fresh Mart';
+      document.getElementById('profile-role-badge').innerText = currentRole === 'farmer' ? 'Farmer / किसान' : 'Vendor / व्यापारी';
+      
+      const navIcon = document.getElementById('nav-icon-market');
+      navIcon.setAttribute('data-lucide', currentRole === 'farmer' ? 'sprout' : 'shopping-bag');
+      
+      updateLabels();
+      switchTab(currentTab);
+      lucide.createIcons();
+      showToast(currentRole === 'farmer' ? 'Switched to Farmer mode' : 'Switched to Vendor mode');
+    }
+
+    // Toggle Language
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      document.getElementById('lang-btn-text').innerText = currentLang === 'hi' ? 'EN' : 'हिन्दी';
+      document.getElementById('profile-lang-toggle-btn').innerText = currentLang === 'hi' ? 'EN' : 'हिन्दी';
+      document.getElementById('profile-lang-text').innerText = currentLang === 'hi' ? 'वर्तमान: हिन्दी' : 'Current: English';
+      updateLabels();
+      renderAll();
+      showToast(currentLang === 'hi' ? 'भाषा बदली: हिन्दी' : 'Language set: English');
+    }
+
+    function updateLabels() {
+      const isFarmer = currentRole === 'farmer';
+      document.getElementById('nav-label-market').innerText = isFarmer 
+        ? (currentLang === 'hi' ? 'बेचें' : 'Sell / बेचें')
+        : (currentLang === 'hi' ? 'खरीदें' : 'Buy / खरीदें');
+      document.getElementById('nav-label-orders').innerText = currentLang === 'hi' ? 'ऑर्डर' : 'Orders / ऑर्डर';
+      document.getElementById('nav-label-profile').innerText = currentLang === 'hi' ? 'प्रोफ़ाइल' : 'Profile / प्रोफ़ाइल';
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['auth', 'sell', 'buy', 'orders', 'profile'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+
+      ['market', 'orders', 'profile'].forEach(t => {
+        const nav = document.getElementById(`nav-${t}`);
+        nav.className = 'flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#6B7A6F] hover:text-[#1B2A1F]';
+      });
+
+      if (!isAuthenticated) {
+        document.getElementById('view-auth').classList.remove('hidden');
+        return;
+      }
+
+      if (tab === 'market') {
+        document.getElementById(currentRole === 'farmer' ? 'view-sell' : 'view-buy').classList.remove('hidden');
+        document.getElementById('nav-market').className = 'flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#2E7D32] font-semibold bg-[#E8F5E9]';
+      } else if (tab === 'orders') {
+        document.getElementById('view-orders').classList.remove('hidden');
+        document.getElementById('nav-orders').className = 'flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#2E7D32] font-semibold bg-[#E8F5E9]';
+      } else if (tab === 'profile') {
+        document.getElementById('view-profile').classList.remove('hidden');
+        document.getElementById('nav-profile').className = 'flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl text-[#2E7D32] font-semibold bg-[#E8F5E9]';
+      }
+
+      lucide.createIcons();
+    }
+
+    function switchOrderSubTab(subTab) {
+      currentOrderSubTab = subTab;
+      const isOrd = subTab === 'orders';
+      document.getElementById('orders-container').classList.toggle('hidden', !isOrd);
+      document.getElementById('bargains-container').classList.toggle('hidden', isOrd);
+      
+      document.getElementById('subtab-orders').className = isOrd
+        ? 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#2E7D32] shadow-xs flex items-center justify-center gap-1.5'
+        : 'flex-1 py-2 text-xs font-bold rounded-xl text-[#6B7A6F] flex items-center justify-center gap-1.5';
+      
+      document.getElementById('subtab-bargains').className = !isOrd
+        ? 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#2E7D32] shadow-xs flex items-center justify-center gap-1.5'
+        : 'flex-1 py-2 text-xs font-bold rounded-xl text-[#6B7A6F] flex items-center justify-center gap-1.5';
+
+      lucide.createIcons();
+    }
+
+    function toggleAuth() {
+      isAuthenticated = !isAuthenticated;
+      document.getElementById('auth-pill').innerText = isAuthenticated ? 'Logout' : 'Login';
+      if (!isAuthenticated) {
+        switchTab('auth');
+      } else {
+        switchTab('market');
+      }
+    }
+
+    function quickDemoLogin(role) {
+      currentRole = role;
+      document.getElementById('role-pill').innerText = currentRole === 'farmer' ? 'Farmer' : 'Vendor';
+      document.getElementById('profile-name').innerText = currentRole === 'farmer' ? 'Suresh Patil (Farmer)' : 'Metro Fresh Mart (Vendor)';
+      document.getElementById('profile-role-badge').innerText = currentRole === 'farmer' ? 'Farmer / किसान' : 'Vendor / व्यापारी';
+      document.getElementById('nav-icon-market').setAttribute('data-lucide', currentRole === 'farmer' ? 'sprout' : 'shopping-bag');
+      isAuthenticated = true;
+      document.getElementById('auth-pill').innerText = 'Logout';
+      updateLabels();
+      switchTab('market');
+      showToast(`Logged in as ${role === 'farmer' ? 'Farmer' : 'Vendor'}`);
+    }
+
+    function simulateVoiceInput() {
+      const banner = document.getElementById('voice-banner');
+      banner.classList.remove('hidden');
+      document.getElementById('sell-crop').value = 'Tomato';
+      document.getElementById('sell-qty').value = '500';
+      document.getElementById('sell-price').value = '24';
+      selectQuality('Grade A');
+      onCropChange();
+      showToast('Voice parsed: 500 kg Grade A Tomato');
+      setTimeout(() => banner.classList.add('hidden'), 4000);
+    }
+
+    // Farmer Post Produce
+    function handlePostProduce(e) {
+      e.preventDefault();
+      const crop = document.getElementById('sell-crop').value;
+      const qty = parseFloat(document.getElementById('sell-qty').value);
+      const price = parseFloat(document.getElementById('sell-price').value);
+      const phone = document.getElementById('sell-phone').value;
+      const date = document.getElementById('sell-date').value;
+      const village = document.getElementById('sell-village').value;
+      const notes = document.getElementById('sell-quality-notes').value;
+
+      const newListing = {
+        id: 'l-' + Date.now(),
+        crop,
+        qty_kg: qty,
+        stock_kg: qty,
+        ask_price: price,
+        quality: selectedQuality,
+        quality_notes: notes || 'Freshly harvested, uniform size',
+        is_organic: isOrganic,
+        image_url: CROP_IMAGES[crop] || CROP_IMAGES.Other,
+        village,
+        farmer_name: 'Suresh Patil',
+        farmer_phone: phone || '+91 98231 45678',
+        farmer_rating: 4.8,
+        pickup_date: date,
+        mandi_price: mandiPrices[crop] || 25,
+        status: 'open',
+        lat: 20.1,
+        lng: 73.8
+      };
+
+      listings.unshift(newListing);
+      neededQtyMap[newListing.id] = Math.min(100, qty);
+      renderAll();
+      showToast(`${crop} (${selectedQuality}) listed with ${qty} kg stock!`);
+    }
+
+    // Adjust needed quantity by vendor
+    function changeNeededQty(id, delta, maxStock) {
+      const curr = neededQtyMap[id] || 100;
+      const updated = Math.max(1, Math.min(maxStock, curr + delta));
+      neededQtyMap[id] = updated;
+      renderVendorListings();
+    }
+
+    function setNeededQtyDirect(id, val, maxStock) {
+      const updated = Math.max(1, Math.min(maxStock, parseFloat(val) || 1));
+      neededQtyMap[id] = updated;
+      renderVendorListings();
+    }
+
+    // Vendor Buy Now at Asking Price
+    function buyNow(id) {
+      const l = listings.find(item => item.id === id);
+      if (!l) return;
+      const neededQty = neededQtyMap[id] || Math.min(100, l.stock_kg || 100);
+      
+      l.stock_kg = Math.max(0, (l.stock_kg || l.qty_kg) - neededQty);
+      if (l.stock_kg <= 0) l.status = 'sold';
+
+      const singleEst = 420;
+      const share = 210;
+
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        crop: l.crop,
+        quality: l.quality,
+        crop_image: l.image_url,
+        qty_kg: neededQty,
+        offer_price: l.ask_price,
+        transport_est: singleEst,
+        transport_share: share,
+        status: 'accepted',
+        farmer_name: l.farmer_name,
+        farmer_phone: l.farmer_phone,
+        vendor_name: 'Metro Veg Mart (Vendor)',
+        farmer_rated: false,
+        vendor_rated: false,
+        pickup_date: l.pickup_date
+      };
+
+      orders.unshift(newOrder);
+      showToast(`Order placed for ${neededQty} kg ${l.crop} at ₹${l.ask_price}/kg!`);
+      renderAll();
+      switchTab('orders');
+    }
+
+    // Bargain System
+    let activeBargainListing = null;
+
+    function openBargainModal(id) {
+      const l = listings.find(item => item.id === id);
+      if (!l) return;
+      activeBargainListing = l;
+      const currentNeed = neededQtyMap[id] || Math.min(100, l.stock_kg || 100);
+      const suggestedOffer = Math.max(1, Math.round(l.ask_price * 0.9));
+
+      document.getElementById('bargain-item-summary').innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <img src="${l.image_url}" class="w-12 h-12 rounded-lg object-cover border border-[#E3EADF]" />
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-[#1B2A1F]">${l.crop}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">${l.quality}</span>
+            </div>
+            <p class="text-[11px] text-[#6B7A6F]">Stock: <b>${l.stock_kg} kg</b> • Ask: <b>₹${l.ask_price}/kg</b></p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('bargain-input-qty').value = currentNeed;
+      document.getElementById('bargain-input-price').value = suggestedOffer;
+      updateBargainDiff();
+
+      document.getElementById('bargain-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeBargainModal() {
+      document.getElementById('bargain-modal').classList.add('hidden');
+    }
+
+    function updateBargainDiff() {
+      if (!activeBargainListing) return;
+      const ask = activeBargainListing.ask_price;
+      const offer = parseFloat(document.getElementById('bargain-input-price').value) || ask;
+      const diff = ask - offer;
+      const pct = Math.round((diff / ask) * 100);
+      const diffEl = document.getElementById('bargain-diff-text');
+      if (diff >= 0) {
+        diffEl.innerText = `-₹${diff}/kg (${pct}% below ask price) • Great proposal!`;
+        diffEl.className = 'text-[11px] font-semibold text-emerald-700 mt-1';
+      } else {
+        diffEl.innerText = `+₹${Math.abs(diff)}/kg above ask price`;
+        diffEl.className = 'text-[11px] font-semibold text-amber-700 mt-1';
+      }
+    }
+
+    function submitBargainOffer() {
+      if (!activeBargainListing) return;
+      const qty = parseFloat(document.getElementById('bargain-input-qty').value) || 100;
+      const offerPrice = parseFloat(document.getElementById('bargain-input-price').value) || 20;
+      const note = document.getElementById('bargain-input-note').value;
+      const phone = document.getElementById('bargain-input-phone').value;
+
+      const newBargain = {
+        id: 'b-' + Date.now(),
+        listing_id: activeBargainListing.id,
+        crop: activeBargainListing.crop,
+        quality: activeBargainListing.quality,
+        requested_qty_kg: qty,
+        ask_price: activeBargainListing.ask_price,
+        offer_price: offerPrice,
+        counter_price: null,
+        total_offer: Math.round(qty * offerPrice),
+        note: note || 'Bulk buyer, immediate payment on pickup.',
+        vendor_name: 'Metro Veg Mart (Vendor)',
+        vendor_phone: phone || '+91 98500 99887',
+        status: 'pending',
+        created_at: '2026-11-29'
+      };
+
+      bargains.unshift(newBargain);
+      closeBargainModal();
+      showToast(`Bargain offer of ₹${offerPrice}/kg sent to ${activeBargainListing.farmer_name}!`);
+      renderAll();
+      switchTab('orders');
+      switchOrderSubTab('bargains');
+    }
+
+    // Farmer responds to Bargain
+    function acceptBargain(bargainId) {
+      const b = bargains.find(item => item.id === bargainId);
+      if (!b) return;
+      b.status = 'accepted';
+
+      // Deduct stock
+      const l = listings.find(item => item.id === b.listing_id);
+      if (l) {
+        l.stock_kg = Math.max(0, (l.stock_kg || l.qty_kg) - b.requested_qty_kg);
+        if (l.stock_kg <= 0) l.status = 'sold';
+      }
+
+      // Create Order
+      const newOrder = {
+        id: 'ord-bargain-' + Date.now(),
+        crop: b.crop,
+        quality: b.quality,
+        crop_image: CROP_IMAGES[b.crop] || CROP_IMAGES.Other,
+        qty_kg: b.requested_qty_kg,
+        offer_price: b.offer_price,
+        transport_est: 350,
+        transport_share: 175,
+        status: 'accepted',
+        farmer_name: 'Suresh Patil',
+        farmer_phone: '+91 98231 45678',
+        vendor_name: b.vendor_name,
+        farmer_rated: false,
+        vendor_rated: false,
+        pickup_date: '2026-11-30'
+      };
+
+      orders.unshift(newOrder);
+      showToast(`Deal confirmed! Order created at ₹${b.offer_price}/kg.`);
+      renderAll();
+    }
+
+    function counterBargain(bargainId) {
+      const b = bargains.find(item => item.id === bargainId);
+      if (!b) return;
+      const counterPrice = prompt(`Enter your counter price (₹/kg) [Vendor offered: ₹${b.offer_price}, You asked: ₹${b.ask_price}]:`, Math.round((b.ask_price + b.offer_price) / 2));
+      if (!counterPrice) return;
+      b.counter_price = parseFloat(counterPrice);
+      b.status = 'countered';
+      showToast(`Counter offer of ₹${counterPrice}/kg sent to vendor!`);
+      renderAll();
+    }
+
+    function declineBargain(bargainId) {
+      const b = bargains.find(item => item.id === bargainId);
+      if (!b) return;
+      b.status = 'declined';
+      showToast('Bargain offer declined.');
+      renderAll();
+    }
+
+    function acceptCounterOffer(bargainId) {
+      const b = bargains.find(item => item.id === bargainId);
+      if (!b) return;
+      b.offer_price = b.counter_price;
+      b.status = 'accepted';
+      acceptBargain(bargainId);
+    }
+
+    // Filter Crop & Quality
+    function filterCrop(cropName) {
+      selectedCropFilter = cropName;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.innerText.includes(cropName)) {
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1B2A1F] text-white shadow-xs filter-pill';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white border border-[#E3EADF] text-[#6B7A6F] hover:bg-[#F7F9F4] filter-pill';
+        }
+      });
+      renderVendorListings();
+    }
+
+    function filterQuality(qualityGrade) {
+      selectedQualityFilter = qualityGrade;
+      ['all', 'a', 'b', 'org'].forEach(q => {
+        document.getElementById(`qfilter-${q}`).className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-[#E3EADF] text-[#6B7A6F]';
+      });
+      if (qualityGrade === 'All') document.getElementById('qfilter-all').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2E7D32] text-white';
+      if (qualityGrade === 'Grade A') document.getElementById('qfilter-a').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2E7D32] text-white';
+      if (qualityGrade === 'Grade B') document.getElementById('qfilter-b').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2E7D32] text-white';
+      if (qualityGrade === 'Organic') document.getElementById('qfilter-org').className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2E7D32] text-white';
+      renderVendorListings();
+    }
+
+    function advanceOrder(id) {
+      const ord = orders.find(o => o.id === id);
+      if (!ord) return;
+      const nextMap = { accepted: 'picked_up', picked_up: 'delivered', delivered: 'paid' };
+      if (nextMap[ord.status]) {
+        ord.status = nextMap[ord.status];
+        showToast(`Status updated: ${ord.status}`);
+        renderOrders();
+      }
+    }
+
+    function rateOrder(id, stars) {
+      const ord = orders.find(o => o.id === id);
+      if (!ord) return;
+      if (currentRole === 'farmer') ord.farmer_rated = true;
+      else ord.vendor_rated = true;
+      showToast(`Rated ${stars} stars! Rating recorded.`);
+      renderOrders();
+    }
+
+    function saveProfileContact() {
+      const phone = document.getElementById('profile-phone').value;
+      document.getElementById('sell-phone').value = phone;
+      showToast('Farmer contact details saved successfully!');
+    }
+
+    // Render Farmer Listings
+    function renderFarmerListings() {
+      const container = document.getElementById('farmer-listings-container');
+      container.innerHTML = listings.map(item => {
+        const stock = item.stock_kg != null ? item.stock_kg : item.qty_kg;
+        const total = item.qty_kg || stock;
+        const pct = Math.round((stock / (total || 1)) * 100);
+
+        return `
+          <div class="bg-white border border-[#E3EADF] rounded-2xl p-3.5 space-y-2.5 shadow-card">
+            <div class="flex items-start gap-3">
+              <img src="${item.image_url}" class="w-16 h-16 rounded-xl object-cover border border-[#E3EADF]" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-[#1B2A1F]">${item.crop}</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">${item.quality}</span>
+                  </div>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${item.status === 'open' && stock > 0 ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-stone-100 text-[#6B7A6F]'}">
+                    ${item.status === 'open' && stock > 0 ? 'In Stock' : 'Sold'}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#6B7A6F] mt-0.5">${item.village}</p>
+                <div class="flex items-center justify-between mt-1 text-xs">
+                  <span class="font-bold text-[#2E7D32]">₹${item.ask_price}/kg</span>
+                  <span class="text-[11px] text-[#6B7A6F]">Mandi: ₹${item.mandi_price}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stock Amount Progress Bar -->
+            <div class="bg-[#F7F9F4] rounded-xl p-2 border border-[#E3EADF] space-y-1 text-xs">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-[#6B7A6F]">Stock: <strong class="text-[#1B2A1F]">${stock} kg</strong> / ${total} kg remaining</span>
+                <span class="font-bold text-[#2E7D32]">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
+                <div class="h-full ${pct > 40 ? 'bg-[#66A86B]' : 'bg-amber-500'}" style="width: ${Math.max(5, pct)}%"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#E3EADF] flex items-center justify-between text-[10px] text-[#6B7A6F]">
+              <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3 text-[#66A86B]"></i> Pickup: ${item.pickup_date}</span>
+              <span class="flex items-center gap-1 font-medium text-[#1B2A1F]"><i data-lucide="phone" class="w-3 h-3 text-[#66A86B]"></i> ${item.farmer_phone}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Farmer Bargain Alerts
+      const pendingB = bargains.filter(b => b.status === 'pending');
+      const alertsBox = document.getElementById('farmer-bargain-alerts');
+      if (pendingB.length > 0) {
+        alertsBox.classList.remove('hidden');
+        alertsBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900 uppercase">🔔 ${pendingB.length} Bargain Offer(s) Received</span>
+            <span class="text-[10px] bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded-full">New Offer</span>
+          </div>
+          ${pendingB.map(b => `
+            <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-[#1B2A1F]">${b.crop} (${b.quality})</span>
+                  <p class="text-[11px] text-[#6B7A6F]">Buyer: ${b.vendor_name}</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-sm font-bold text-emerald-700">₹${b.offer_price}/kg</span>
+                  <span class="text-[10px] text-stone-400 block line-through">₹${b.ask_price} ask</span>
+                </div>
+              </div>
+              <div class="bg-[#F7F9F4] p-1.5 rounded text-[11px] flex justify-between">
+                <span>Requested: <b>${b.requested_qty_kg} kg</b></span>
+                <span>Total: <b class="text-emerald-700">₹${b.total_offer?.toLocaleString()}</b></span>
+              </div>
+              ${b.note ? `<p class="italic text-[10px] text-[#6B7A6F]">"${b.note}"</p>` : ''}
+              <div class="flex items-center gap-1.5 pt-1">
+                <a href="tel:${b.vendor_phone}" class="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200"><i data-lucide="phone" class="w-3.5 h-3.5 text-[#66A86B]"></i></a>
+                <a href="https://wa.me/919850099887?text=Regarding%20your%20offer%20on%20${b.crop}" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i></a>
+                <button onclick="acceptBargain('${b.id}')" class="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg">Accept Deal</button>
+                <button onclick="counterBargain('${b.id}')" class="py-1.5 px-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-lg">Counter</button>
+                <button onclick="declineBargain('${b.id}')" class="p-1 text-stone-400 hover:text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        alertsBox.classList.add('hidden');
+      }
+    }
+
+    // Render Vendor Listings
+    function renderVendorListings() {
+      const container = document.getElementById('vendor-listings-container');
+      let filtered = listings.filter(l => l.status === 'open' && (l.stock_kg == null || l.stock_kg > 0));
+
+      if (selectedCropFilter !== 'All') {
+        filtered = filtered.filter(l => l.crop === selectedCropFilter);
+      }
+      if (selectedQualityFilter !== 'All') {
+        filtered = selectedQualityFilter === 'Organic'
+          ? filtered.filter(l => l.is_organic)
+          : filtered.filter(l => l.quality === selectedQualityFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-[#E3EADF] rounded-2xl p-8 text-center text-[#6B7A6F] text-xs">No crops available in this category.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const stock = item.stock_kg != null ? item.stock_kg : item.qty_kg;
+        const needed = neededQtyMap[item.id] || Math.min(100, stock);
+        const subtotal = Math.round(needed * item.ask_price);
+
+        return `
+          <div class="bg-white border border-[#E3EADF] rounded-3xl overflow-hidden shadow-card hover:border-[#66A86B]/60 transition-all">
+            
+            <!-- Crop Image Hero Banner -->
+            <div class="relative h-44 w-full bg-stone-900 overflow-hidden">
+              <img src="${item.image_url}" alt="${item.crop}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+
+              <!-- Quality & Organic Badges -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-emerald-900 shadow-sm flex items-center gap-1 backdrop-blur-md">
+                  ⭐ ${item.quality}
+                </span>
+                ${item.is_organic ? `
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-sm flex items-center gap-1">
+                    🌱 Organic
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- Stock Amount Badge -->
+              <div class="absolute top-3 right-3">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/95 text-[#1B2A1F] shadow-sm flex items-center gap-1">
+                  <i data-lucide="package" class="w-3.5 h-3.5 text-[#66A86B]"></i>
+                  <span>${stock} kg In Stock</span>
+                </span>
+              </div>
+
+              <!-- Bottom Overlay -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+                <div>
+                  <h3 class="text-xl font-bold tracking-tight">${item.crop}</h3>
+                  <p class="text-xs text-stone-200 mt-0.5 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-emerald-400"></i> ${item.village} • 18 km
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span class="text-2xl font-bold text-amber-300">₹${item.ask_price}</span>
+                  <span class="text-xs text-stone-200"> /kg</span>
+                  <p class="text-[10px] text-stone-300">Mandi: ₹${item.mandi_price}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+              
+              <!-- Farmer Contact Info -->
+              <div class="bg-[#F7F9F4] rounded-xl p-3 border border-[#E3EADF] flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-[#1B2A1F]">${item.farmer_name}</span>
+                    <div class="flex items-center gap-0.5 text-[11px] font-semibold text-[#1B2A1F]">
+                      <i data-lucide="star" class="w-3 h-3 fill-[#F9A825] text-[#F9A825]"></i>
+                      <span>${item.farmer_rating}</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-[#6B7A6F] mt-0.5">Pickup: ${item.pickup_date}</p>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <a href="tel:${item.farmer_phone}" class="py-1.5 px-2.5 rounded-lg bg-white border border-[#E3EADF] hover:bg-[#E8F5E9] text-xs font-semibold flex items-center gap-1" title="Call">
+                    <i data-lucide="phone" class="w-3 h-3 text-[#2E7D32]"></i>
+                    <span>Call</span>
+                  </a>
+                  <a href="https://wa.me/919823145678?text=Hello%20${item.farmer_name},%20I%20am%20interested%20in%20your%20${stock}kg%20${item.crop}%20on%20FarmGo" target="_blank" class="py-1.5 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 flex items-center gap-1" title="WhatsApp">
+                    <i data-lucide="message-circle" class="w-3 h-3 text-emerald-600"></i>
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- How Much Vendor Needs (Quantity Selector) -->
+              <div class="bg-stone-50 rounded-xl p-3 border border-stone-200 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#1B2A1F] flex items-center gap-1">
+                    <i data-lucide="sliders" class="w-3 h-3 text-[#66A86B]"></i> How much do you need? (kg)
+                  </span>
+                  <span class="text-[11px] text-[#6B7A6F]">Max: <b>${stock} kg</b></span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="changeNeededQty('${item.id}', -25, ${stock})" class="w-9 h-9 rounded-xl bg-white border border-stone-300 font-bold hover:bg-stone-100 flex items-center justify-center text-sm">-</button>
+                  <input type="number" min="1" max="${stock}" value="${needed}" onchange="setNeededQtyDirect('${item.id}', this.value, ${stock})" class="flex-1 h-9 px-3 text-center text-xs font-bold rounded-xl border border-stone-300 bg-white" />
+                  <button type="button" onclick="changeNeededQty('${item.id}', 25, ${stock})" class="w-9 h-9 rounded-xl bg-white border border-stone-300 font-bold hover:bg-stone-100 flex items-center justify-center text-sm">+</button>
+                </div>
+
+                <div class="flex gap-1 pt-0.5">
+                  <button type="button" onclick="setNeededQtyDirect('${item.id}', ${Math.round(stock * 0.25)}, ${stock})" class="flex-1 py-1 text-[10px] font-semibold bg-white border border-stone-200 rounded">25% (${Math.round(stock * 0.25)}kg)</button>
+                  <button type="button" onclick="setNeededQtyDirect('${item.id}', ${Math.round(stock * 0.5)}, ${stock})" class="flex-1 py-1 text-[10px] font-semibold bg-white border border-stone-200 rounded">50% (${Math.round(stock * 0.5)}kg)</button>
+                  <button type="button" onclick="setNeededQtyDirect('${item.id}', ${stock}, ${stock})" class="flex-1 py-1 text-[10px] font-semibold bg-white border border-stone-200 rounded">All (${stock}kg)</button>
+                </div>
+
+                <div class="pt-2 border-t border-stone-200 flex items-center justify-between text-xs">
+                  <span>Selected: <b>${needed} kg</b></span>
+                  <span class="font-bold text-[#2E7D32]">₹${subtotal.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <!-- DUAL ACTIONS: BUY NOW & BARGAIN OPTION -->
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="openBargainModal('${item.id}')" class="h-12 bg-white hover:bg-[#E8F5E9] text-[#2E7D32] border-2 border-[#2E7D32] font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-xs text-xs">
+                  <i data-lucide="percent" class="w-3.5 h-3.5"></i>
+                  <span>Bargain / भाव लगाएं</span>
+                </button>
+
+                <button type="button" onclick="buyNow('${item.id}')" class="h-12 bg-[#F9A825] hover:bg-[#E69512] text-[#1B2A1F] font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-xs text-xs">
+                  <span>Buy Now (₹${subtotal.toLocaleString()})</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Orders & Bargains
+    function renderOrders() {
+      const ordContainer = document.getElementById('orders-container');
+      const bContainer = document.getElementById('bargains-container');
+      const steps = ['accepted', 'picked_up', 'delivered', 'paid'];
+
+      document.getElementById('tab-orders-label').innerText = `Orders (${orders.length})`;
+      document.getElementById('tab-bargains-label').innerText = `Bargains (${bargains.length})`;
+
+      ordContainer.innerHTML = orders.map(ord => {
+        const stepIdx = steps.indexOf(ord.status);
+        const gross = ord.offer_price * ord.qty_kg;
+        const net = gross - (ord.transport_share || 0);
+
+        return `
+          <div class="bg-white border border-[#E3EADF] rounded-2xl p-4 space-y-3 shadow-card">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${ord.crop_image || CROP_IMAGES[ord.crop] || CROP_IMAGES.Tomato}" class="w-12 h-12 rounded-xl object-cover border border-[#E3EADF]" />
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-[#1B2A1F]">${ord.crop}</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">${ord.quality || 'Grade A'}</span>
+                  </div>
+                  <p class="text-xs text-[#6B7A6F] mt-0.5">${ord.qty_kg} kg @ ₹${ord.offer_price}/kg</p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <span class="text-[10px] uppercase font-semibold text-[#6B7A6F] block">Counterparty</span>
+                <span class="text-xs font-bold text-[#1B2A1F]">${currentRole === 'farmer' ? ord.vendor_name : ord.farmer_name}</span>
+                <div class="flex items-center justify-end gap-1 mt-1">
+                  <a href="tel:${ord.farmer_phone || '+919823145678'}" class="p-1 rounded bg-stone-100 hover:bg-stone-200"><i data-lucide="phone" class="w-3 h-3 text-[#66A86B]"></i></a>
+                  <a href="https://wa.me/919823145678" target="_blank" class="p-1 rounded bg-emerald-50 hover:bg-emerald-100"><i data-lucide="message-circle" class="w-3 h-3 text-emerald-600"></i></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stepper -->
+            <div class="bg-[#F7F9F4] p-2.5 rounded-xl border border-[#E3EADF]">
+              <div class="flex items-center justify-between">
+                ${steps.map((s, idx) => `
+                  <div class="flex flex-col items-center flex-1 text-center">
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${idx <= stepIdx ? 'bg-[#66A86B] text-white' : 'bg-white border border-[#E3EADF] text-[#6B7A6F]'}">
+                      ${idx <= stepIdx ? '✓' : idx + 1}
+                    </div>
+                    <span class="text-[9px] mt-1 font-medium capitalize ${idx <= stepIdx ? 'text-[#1B2A1F]' : 'text-[#6B7A6F]'}">${s.replace('_', ' ')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="p-3 bg-[#E8F5E9] border border-[#C8E6C9] rounded-xl text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[#6B7A6F] text-[11px] font-medium">${currentRole === 'farmer' ? 'Net Farmer Earnings' : 'Total Spend'}</span>
+                <span class="text-sm font-bold text-[#2E7D32]">₹${(currentRole === 'farmer' ? net : gross + (ord.transport_share || 0)).toLocaleString()}</span>
+              </div>
+            </div>
+
+            ${currentRole === 'vendor' && ord.status !== 'paid' ? `
+              <button onclick="advanceOrder('${ord.id}')" class="w-full h-11 bg-[#66A86B] hover:bg-[#2E7D32] text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-xs text-xs">
+                <span>Advance Order Status</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      bContainer.innerHTML = bargains.map(b => `
+        <div class="bg-white border border-[#E3EADF] rounded-2xl p-4 space-y-3 shadow-card">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <img src="${CROP_IMAGES[b.crop] || CROP_IMAGES.Tomato}" class="w-12 h-12 rounded-xl object-cover border border-[#E3EADF]" />
+              <div>
+                <span class="font-bold text-sm text-[#1B2A1F]">${b.crop} (${b.quality})</span>
+                <p class="text-xs text-[#6B7A6F]">${b.requested_qty_kg} kg • Ask: ₹${b.ask_price}/kg</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : b.status === 'countered' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
+              ${b.status === 'accepted' ? 'Deal Accepted' : b.status === 'countered' ? 'Counter: ₹' + b.counter_price : 'Pending Response'}
+            </span>
+          </div>
+
+          <div class="bg-[#F7F9F4] p-2.5 rounded-xl border border-[#E3EADF] flex justify-between text-xs">
+            <span>Offered Rate: <strong class="text-emerald-700">₹${b.offer_price}/kg</strong></span>
+            <span>Total Offer: <strong>₹${b.total_offer?.toLocaleString()}</strong></span>
+          </div>
+
+          ${b.status === 'countered' && currentRole === 'vendor' ? `
+            <div class="flex gap-2 pt-1">
+              <button onclick="acceptCounterOffer('${b.id}')" class="flex-1 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl">Accept Counter (₹${b.counter_price}/kg)</button>
+              <button onclick="declineBargain('${b.id}')" class="py-2 px-3 bg-stone-100 text-stone-600 text-xs rounded-xl font-semibold">Decline</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderFarmerListings();
+      renderVendorListings();
+      renderOrders();
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-el');
+      document.getElementById('toast-msg').innerText = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => hideToast(), 3200);
+      lucide.createIcons();
+    }
+
+    function hideToast() {
+      document.getElementById('toast-el').classList.add('hidden');
+    }
+
+    // Initial load
+    renderAll();
+    switchTab('market');
+  </script>
+</body>
+</html>
